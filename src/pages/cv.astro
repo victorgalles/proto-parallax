@@ -1,42 +1,46 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import TimeLineElement from "../components/cv/TimeLine.astro";
-const pageTitle = "victor galles // datajunkz";
+import TimeLineElement from "../components/TimeLine.astro";
+const pageTitle = "victor galles // datajunkz // cv";
 const description = "Victor Galles (Datajunkz) is a digital artist and creative technologist, specialized in real-time rendering, interactive installations, cinema and more.";
 ---
 
-<BaseLayout title="victor galles // datajunkz" sideBarActiveItemID="cv">
+<BaseLayout title={pageTitle} description={description}>
   <div class="cv-container">
-    <div class="mb-5">
-      <div class="text-3xl w-full font-bold">Summary</div>
-    </div>
+    <h2 class="cv-heading">Summary</h2>
 
-    <div class="mb-10 text-justify">
+    <div class="cv-summary">
       Creative Technologist and New Media Artist. Specializing in high-end video 
       editing and interactive environments via TouchDesigner, OSC, and real-time rendering. 
       Currently developing research at the intersection of body movement and generative systems.
     </div>
 
-    <div class="mb-5">
-      <div class="text-3xl w-full font-bold">Education</div>
-    </div>
+    <h2 class="cv-heading">Education</h2>
 
-    <div class="time-line-container grid gap-4 mb-10">
+    <div class="cv-block cv-edu">
       <TimeLineElement
         title="Erasmus Mundus Joint Master in Digital Arts and Creativity (DIGICREA)"
         subtitle="2025 – Present | France, Portugal, and Poland"
-      />
+      >
+        Université Jean Monnet (FR), Universidade Católica Portuguesa (PT),
+        Uniwersytet Śląski – Katowice / Cieszyn (PL).
+      </TimeLineElement>
       <TimeLineElement
         title="B.A. in Cinema and Audiovisual Arts"
         subtitle="2017 – 2021 | Universidade do Sul de Santa Catarina (UNISUL), Brazil"
       />
     </div>
 
-    <div class="mb-5">
-      <div class="text-3xl w-full font-bold">Experience</div>
-    </div>
+    <h2 class="cv-heading">Experience</h2>
 
-    <div class="time-line-container mb-10">
+    <div class="cv-block">
+      <TimeLineElement
+        title="Founder & Creative Technologist | Data Studio"
+        subtitle="2021 – Present"
+      >
+        Creating videos, music visualizers and generative art.
+      </TimeLineElement>
+
       <TimeLineElement
         title="Audiovisual Assistant | Cetro Máquinas"
         subtitle="July 2024 – July 2025 | Bauru, Brazil"
@@ -70,17 +74,15 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
       </TimeLineElement>
     </div>
 
-    <div class="mb-5">
-      <div class="text-3xl w-full font-bold">Complementary Courses</div>
-    </div>
+    <h2 class="cv-heading">Complementary Courses</h2>
 
-    <div class="time-line-container mb-10">
+    <div class="cv-block">
       <TimeLineElement
         title="Film Sound Workshop"
         subtitle="2022 | Anima Educação"
       >
         Intensive training focused on sound aesthetics and technical workflows for cinematic productions with 
-        <a href="https://www.carlostrilha.com.br/" target="_blank" class="cv-link">Carlos Trilha</a>.
+        <a href="https://www.carlostrilha.com.br/" target="_blank" class="cv-link" rel="noopener">Carlos Trilha</a>.
       </TimeLineElement>
 
       <TimeLineElement
@@ -88,7 +90,7 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
         subtitle="2017 | Florianópolis, Brazil"
       >
         Technical workshop covering the fundamentals of synthesis, sequencing, and electronic music arrangement with 
-        <a href="https://ra.co/dj/vantoniomusic" target="_blank" class="cv-link">VAntonio (D-EDGE)</a>.
+        <a href="https://ra.co/dj/vantoniomusic" target="_blank" class="cv-link" rel="noopener">VAntonio (D-EDGE)</a>.
       </TimeLineElement>
 
       <TimeLineElement
@@ -99,11 +101,21 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
       </TimeLineElement>
     </div>
 
-    <div class="mb-5">
-      <div class="text-3xl w-full font-bold">Awards & Official Selections</div>
-    </div>
+    <h2 class="cv-heading">Exhibitions, Awards & Selections</h2>
 
-    <ul class="list-disc mx-6 mb-10 grid gap-2">
+    <ul class="cv-list cv-block">
+      <li>
+        <strong>Convergence Protocol:</strong> Silesian Science Festival, Poland (2026).
+      </li>
+      <li>
+        <strong>Convergence Protocol:</strong> Galeria Branda, Porto, Portugal (2026).
+      </li>
+      <li>
+        <strong>Weight of Statements:</strong> Official Selection, 20th Serralves em Festa, Porto (2026).
+      </li>
+      <li>
+        <strong>eth_OS:</strong> Semi-finalist for Best Experimental Film at Student World Impact Film Festival (2023).
+      </li>
       <li>
         <strong>eth_OS:</strong> Official Selection at Museu da Imagem e do Som (MIS), São Paulo (2022).
       </li>
@@ -119,16 +131,22 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
       <li>
         <strong>eth_OS:</strong> Winner of Best Editing, Best Sound Design, and Best Production at Unisul Film Awards (2022).
       </li>
-      <li>
-        <strong>eth_OS:</strong> Semi-finalist for Best Experimental Film at Student World Impact Film Festival (2023).
-      </li>
     </ul>
 
-    <div class="mb-5">
-      <div class="text-3xl w-full font-bold">Skills</div>
+    <h2 class="cv-heading">Research Networks</h2>
+
+    <div class="cv-block">
+      <TimeLineElement
+        title="EMBARK | COST Action CA24129"
+        subtitle="2026 – Present"
+      >
+        Pan-European network funded by the European Union, dedicated to preserving media art.
+      </TimeLineElement>
     </div>
 
-    <ul class="list-disc md:columns-3 columns-2 mx-6">
+    <h2 class="cv-heading">Skills</h2>
+
+    <ul class="cv-list cv-columns">
       <li>TouchDesigner</li>
       <li>Adobe Premiere Pro</li>
       <li>Adobe After Effects</li>
@@ -139,6 +157,12 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
       <li>Projection Mapping</li>
       <li>Generative Arts</li>
       <li>Motion Sensors Integration</li>
+      <li>Pure Data</li>
+      <li>Python</li>
+      <li>Processing</li>
+      <li>Ableton Live</li>
+      <li>Shaders (GLSL)</li>
+      <li>Sensor Prototyping (load cell, ultrasonic, piezo)</li>
     </ul>
   </div>
 </BaseLayout>
@@ -177,10 +201,19 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
     }
   }
 
-  .font-bold {
+  .cv-heading {
     font-family: monospace;
+    font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
     font-size: 1.2rem;
+    margin-bottom: 1.25rem;
   }
+
+  .cv-summary { margin-bottom: 2.5rem; text-align: justify; }
+  .cv-block { margin-bottom: 2.5rem; }
+  .cv-edu { display: grid; gap: 1rem; }
+  .cv-list { list-style: disc; margin-left: 1.5rem; margin-right: 1.5rem; display: grid; gap: 0.5rem; }
+  .cv-columns { display: block; columns: 2; }
+  @media (min-width: 768px) { .cv-columns { columns: 3; } }
 </style>

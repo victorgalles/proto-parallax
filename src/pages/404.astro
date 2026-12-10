@@ -1,12 +1,19 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title = "404: Not Found" includeSidebar={false}>
-  <div class="text-center">
-    <h1 class="text-9xl font-bold mb-4">🏝</h1>
-    <h1 class="text-9xl font-bold mb-2">404</h1>
-    <h3 class="text-2xl">The page you're looking for couldn't be found.</h3>
-    <a class="btn btn-accent mt-9" href="/">Home</a>
-  </div>
+<BaseLayout title="404 // victor galles">
+  <section class="nf">
+    <span class="section-label">[ERROR_404]</span>
+    <h1 class="nf-title">SIGNAL <span class="italic">NOT</span> FOUND.</h1>
+    <a href="/" class="nf-link">&larr; BACK TO SELECTED_WORKS</a>
+  </section>
 </BaseLayout>
+
+<style>
+  .nf { max-width: 1200px; margin: 100px auto; padding: 0 40px; min-height: 40vh; }
+  .nf-title { font-size: clamp(2rem, 8vw, 2.5rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.04em; margin-bottom: 40px; }
+  .italic { font-style: italic; font-weight: 400; }
+  .nf-link { font-family: monospace; font-weight: 700; letter-spacing: 2px; font-size: 0.8rem; }
+  .nf-link:hover { opacity: 0.5; }
+</style>

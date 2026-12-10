@@ -1,0 +1,27 @@
+---
+const { title, subtitle } = Astro.props;
+---
+
+<div class="timeline-item">
+  <div class="time">
+    <span class="dot"></span>
+    <span class="line"></span>
+  </div>
+  <div class="data">
+    <h3 class="tl-title">{title}</h3>
+    <span class="tl-subtitle">{subtitle}</span>
+    <div class="tl-text"><slot /></div>
+  </div>
+</div>
+
+<style>
+  .timeline-item { display: flex; }
+  .time { display: flex; flex-direction: column; flex-shrink: 0; }
+  .dot { width: 1rem; height: 1rem; display: block; border-radius: 9999px; margin-top: 0.25rem; background: rgb(27, 86, 253); }
+  .line { display: block; flex: 1; width: 2px; transform: translateX(7px); background: rgba(27, 86, 253, 0.3); }
+  .timeline-item:last-child .line { display: none; }
+  .data { padding: 0 1.25rem 2.5rem; }
+  .tl-title { font-weight: 700; margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.05em; font-family: monospace; color: rgb(27, 86, 253); }
+  .tl-subtitle { font-family: monospace; font-size: 0.875rem; display: block; margin-bottom: 0.5rem; color: rgba(27, 86, 253, 0.7); }
+  .tl-text { margin: 0.5rem 0; text-align: justify; font-size: 0.875rem; line-height: 1.625; color: rgb(27, 86, 253); }
+</style>

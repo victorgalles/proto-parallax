@@ -1,0 +1,248 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StillsGallery from '../../components/StillsGallery.astro';
+import { getProjects, projectUrl, coverImage, hasBody, type Project } from '../../lib/projects';
+import { SITE_TITLE } from '../../config';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      prev: projects[i - 1] ?? projects[projects.length - 1],
+      next: projects[i + 1] ?? projects[0],
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  prev: Project;
+  next: Project;
+}
+
+const { project, prev, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const showBody = hasBody(project);
+const cover = coverImage(project);
+---
+
+<BaseLayout title={`${data.title} // ${SITE_TITLE}`} description={data.description} image={cover}>
+  <article class="project-page">
+    <a href="/" class="back-link">&larr; SELECTED_WORKS</a>
+
+    <header class="project-head">
+      <span class="project-date">[{data.date}]</span>
+      <h1 class="project-heading">{data.title}</h1>
+    </header>
+
+    {
+      (data.youtubeID || data.vimeoID || data.videoLocal || data.image) && (
+        <div class="player">
+          {data.youtubeID ? (
+            <iframe
+              src={`https://www.youtube.com/embed/${data.youtubeID}?modestbranding=1&rel=0`}
+              title={data.title}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowfullscreen
+              loading="lazy"
+            />
+          ) : data.vimeoID ? (
+            <iframe
+              src={`https://player.vimeo.com/video/${data.vimeoID}`}
+              title={data.title}
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowfullscreen
+              loading="lazy"
+            />
+          ) : data.videoLocal ? (
+            <video src={data.videoLocal} controls playsinline />
+          ) : (
+            <img src={data.image} alt={data.title} />
+          )}
+        </div>
+      )
+    }
+
+    <div class="project-grid">
+      <aside class="meta-column">
+        <span class="section-label">[INFO]</span>
+        <dl class="meta-list">
+          <div>
+            <dt>YEAR</dt>
+            <dd>{data.date}</dd>
+          </div>
+          {
+            data.credits.map((c) => (
+              <div>
+                <dt>{c.role}</dt>
+                <dd>{c.name}</dd>
+              </div>
+            ))
+          }
+          {
+            data.tags.length > 0 && (
+              <div>
+                <dt>TOOLS_&amp;_TAGS</dt>
+                <dd class="tags">{data.tags.map((t) => <span class="tag">#{t.toLowerCase()}</span>)}</dd>
+              </div>
+            )
+          }
+          {
+            data.links.length > 0 && (
+              <div>
+                <dt>LINKS</dt>
+                <dd class="links">
+                  {data.links.map((l) => (
+                    <a href={l.url} target="_blank" rel="noopener" class="ext-link">
+                      {l.label} &nearr;
+                    </a>
+                  ))}
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </aside>
+
+      <div class="text-column">
+        <span class="section-label">[ABOUT_THE_WORK]</span>
+        <p class="lead">{data.description}</p>
+        {
+          showBody && (
+            <div class="project-body">
+              <Content />
+            </div>
+          )
+        }
+      </div>
+    </div>
+
+    <StillsGallery items={data.images} label="[PROCESS_&_DOCUMENTATION]" group={`p-${project.id}`} archiveLabel={`[${data.title}]`} />
+
+    <nav class="pager">
+      <a href={projectUrl(prev)} class="pager-link">
+        <span class="pager-label">&larr; PREV</span>
+        <span class="pager-title">{prev.data.title}</span>
+      </a>
+      <a href={projectUrl(next)} class="pager-link right">
+        <span class="pager-label">NEXT &rarr;</span>
+        <span class="pager-title">{next.data.title}</span>
+      </a>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .project-page {
+    max-width: 1100px;
+    margin: 100px auto;
+    padding: 0 40px;
+    color: #1b56fd;
+  }
+
+  .back-link {
+    font-family: monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    display: inline-block;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .back-link:hover { opacity: 0.5; transform: translateX(-5px); }
+
+  .project-head { margin: 40px 0 40px; }
+  .project-date { font-family: monospace; font-size: 0.8rem; opacity: 0.5; display: block; margin-bottom: 10px; }
+  .project-heading {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+  }
+
+  .player {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid rgba(27, 86, 253, 0.4);
+    overflow: hidden;
+    background: rgba(27, 86, 253, 0.05);
+  }
+  .player iframe, .player video, .player img { width: 100%; height: 100%; border: 0; object-fit: cover; }
+  .player video { object-fit: contain; background: #000; }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 80px;
+    border-top: 1px solid rgba(27, 86, 253, 0.3);
+    margin-top: 60px;
+    padding-top: 60px;
+  }
+
+  .project-grid > * { min-width: 0; }
+  .meta-list > div { padding: 12px 0; border-bottom: 1px solid rgba(27, 86, 253, 0.2); }
+  .meta-list dt { font-family: monospace; font-size: 0.7rem; opacity: 0.5; letter-spacing: 1px; margin-bottom: 4px; text-transform: uppercase; }
+  .meta-list dd { font-weight: 800; text-transform: uppercase; font-size: 0.95rem; }
+  .tags { line-height: 1.9; }
+  .tag { display: inline-block; font-family: monospace; font-size: 0.75rem; font-weight: 400; text-transform: none; margin-right: 8px; opacity: 0.8; }
+  .links { display: flex; flex-direction: column; gap: 4px; }
+  .ext-link { transition: opacity 0.3s, transform 0.3s; display: inline-block; }
+  .ext-link:hover { opacity: 0.4; transform: translateX(5px); }
+
+  .lead { font-size: 1.1rem; line-height: 1.45; font-weight: 600; margin-bottom: 30px; }
+
+  /* Texto vindo do Markdown */
+  .project-body { font-size: 1rem; line-height: 1.55; font-weight: 500; }
+  .project-body :global(p) { margin-bottom: 1.2em; }
+  .project-body :global(h2) {
+    font-family: monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 2.5em 0 1em;
+  }
+  .project-body :global(h2)::before { content: '['; }
+  .project-body :global(h2)::after { content: ']'; }
+  .project-body :global(h3) { font-weight: 800; text-transform: uppercase; margin: 1.8em 0 0.6em; }
+  .project-body :global(ul), .project-body :global(ol) { margin: 0 0 1.2em 1.2em; }
+  .project-body :global(ul) { list-style: square; }
+  .project-body :global(ol) { list-style: decimal; }
+  .project-body :global(li) { margin-bottom: 0.3em; }
+  .project-body :global(a) { font-weight: 700; border-bottom: 1px solid currentColor; }
+  .project-body :global(a:hover) { opacity: 0.5; }
+  .project-body :global(blockquote) {
+    border-left: 2px solid #1b56fd;
+    padding-left: 1em;
+    margin: 1.5em 0;
+    font-style: italic;
+  }
+  .project-body :global(img) { width: 100%; border: 1px solid rgba(27, 86, 253, 0.4); margin: 1.5em 0 0.5em; }
+  .project-body :global(iframe) { width: 100%; aspect-ratio: 16 / 9; border: 1px solid rgba(27, 86, 253, 0.4); margin: 1.5em 0; }
+  .project-body :global(code) { font-family: monospace; background: rgba(27, 86, 253, 0.08); padding: 0 4px; }
+  .project-body :global(hr) { border-top: 1px solid rgba(27, 86, 253, 0.3); margin: 2em 0; }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    margin-top: 100px;
+    border-top: 1px solid rgba(27, 86, 253, 0.3);
+    padding-top: 25px;
+  }
+  .pager-link { display: flex; flex-direction: column; gap: 6px; transition: opacity 0.3s; max-width: 45%; }
+  .pager-link.right { text-align: right; align-items: flex-end; }
+  .pager-link:hover { opacity: 0.5; }
+  .pager-label { font-family: monospace; font-size: 0.7rem; letter-spacing: 2px; opacity: 0.6; }
+  .pager-title { font-weight: 900; text-transform: uppercase; font-size: 1rem; }
+
+  @media (max-width: 900px) {
+    .project-page { padding: 0 20px; }
+    .player { margin: 0 -20px; width: calc(100% + 40px); border-left: none; border-right: none; }
+    .project-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 40px; padding-top: 40px; }
+  }
+</style>

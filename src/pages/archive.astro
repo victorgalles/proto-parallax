@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StillsGallery from '../components/StillsGallery.astro';
+import { gallery, galleryDescription } from '../data/gallery';
+import { SITE_TITLE } from '../config';
+---
+
+<BaseLayout title={`archive // ${SITE_TITLE}`} description={galleryDescription}>
+  <section class="archive-page">
+    <StillsGallery items={gallery} description={galleryDescription} group="archive" bare />
+  </section>
+</BaseLayout>
+
+<style>
+  .archive-page {
+    max-width: 1100px;
+    margin: 100px auto;
+    padding: 0 40px;
+  }
+
+  .archive-page :global(.gallery-label) {
+    font-size: 0.9rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    opacity: 1;
+    display: block;
+    margin-bottom: 15px;
+  }
+
+  @media (max-width: 900px) {
+    .archive-page { padding: 0; }
+    .archive-page :global(.gallery-info) { padding: 0 15px; }
+  }
+</style>

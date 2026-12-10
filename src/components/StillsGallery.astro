@@ -1,0 +1,180 @@
+---
+// Grade editorial de fotos com lightbox (usada na home e nas páginas de projeto)
+interface Props {
+  items: { src: string; caption?: string }[];
+  label?: string;
+  description?: string;
+  group: string; // nome único por galeria na página
+  archiveLabel?: string;
+  bare?: boolean; // página própria: sem margem e linha no topo
+}
+const { items, label = '[GALLERY_STILLS]', description, group, archiveLabel = '[STILL_ARCHIVE]', bare = false } = Astro.props;
+// Com poucas fotos a grade editorial deixa buracos: usa uma grade simples
+const simple = items.length < 6;
+---
+
+{
+  items.length > 0 && (
+    <div class:list={["editorial-gallery-container", { bare }]}>
+      <div class="gallery-info">
+        <span class="gallery-label">{label}</span>
+        {description && <p class="gallery-description">{description}</p>}
+      </div>
+
+      <div class:list={["editorial-grid", { simple }]}>
+        {items.map((foto, index) => (
+          <div class="editorial-item">
+            <button class="still-open" data-dialog={`${group}-${index}`} aria-label={`Open ${foto.caption ?? 'image'}`}>
+              <img src={foto.src} alt={foto.caption || `Still ${index + 1}`} class="editorial-image" loading="lazy" />
+            </button>
+
+            <dialog id={`${group}-${index}`} class="lightbox-modal" data-group={group}>
+              <div class="modal-content">
+                {items.length > 1 && (
+                  <>
+                    <button class="nav-btn prev" data-dir="-1" aria-label="Previous">&#8249;</button>
+                    <button class="nav-btn next" data-dir="1" aria-label="Next">&#8250;</button>
+                  </>
+                )}
+                <div class="image-wrapper">
+                  <img src={foto.src} alt={foto.caption || ''} class="full-image" loading="lazy" />
+                </div>
+                <div class="modal-info-container">
+                  <div class="description-block">
+                    <span class="desc-year">{archiveLabel}</span>
+                    <span class="desc-main-text">{foto.caption || 'UNTITLED_STILL'}</span>
+                  </div>
+                  <button class="close-archive-btn">// CLOSE</button>
+                </div>
+              </div>
+            </dialog>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+<script>
+  // roda a cada troca de página (transições do Astro)
+  function initGallery() {
+  document.querySelectorAll<HTMLButtonElement>('.still-open').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      (document.getElementById(btn.dataset.dialog!) as HTMLDialogElement)?.showModal();
+    });
+  });
+
+  document.querySelectorAll<HTMLDialogElement>('.lightbox-modal').forEach((dialog) => {
+    // clicar fora da imagem fecha
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || (e.target as Element).classList.contains('modal-content')) dialog.close();
+    });
+    dialog.querySelector('.close-archive-btn')?.addEventListener('click', () => dialog.close());
+    dialog.querySelectorAll<HTMLButtonElement>('.nav-btn').forEach((nav) => {
+      nav.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const group = [...document.querySelectorAll<HTMLDialogElement>(`dialog[data-group="${dialog.dataset.group}"]`)];
+        const i = group.indexOf(dialog);
+        const next = group[(i + Number(nav.dataset.dir) + group.length) % group.length];
+        dialog.close();
+        next.showModal();
+      });
+    });
+  });
+
+  }
+  document.addEventListener('astro:page-load', initGallery);
+
+  // setas do teclado (registrado uma vez só)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const open = document.querySelector<HTMLDialogElement>('dialog.lightbox-modal[open]');
+    open?.querySelector<HTMLButtonElement>(e.key === 'ArrowLeft' ? '.prev' : '.next')?.click();
+  });
+</script>
+
+<style>
+  .editorial-gallery-container {
+    margin-top: 100px;
+    border-top: 1px solid rgba(27, 86, 253, 0.3);
+    padding-top: 40px;
+    width: 100%;
+  }
+  .editorial-gallery-container.bare { margin-top: 0; border-top: none; padding-top: 0; }
+  .gallery-info { margin-bottom: 1.5rem; }
+  .gallery-label { font-family: monospace; font-size: 0.7rem; color: #1b56fd; opacity: 0.5; }
+  .gallery-description { font-size: 0.85rem; line-height: 1.4; color: #1b56fd; max-width: 600px; }
+
+  .editorial-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 200px;
+    gap: 0;
+    grid-auto-flow: dense;
+    border: 0.5px solid rgba(27, 86, 253, 0.2);
+  }
+  .editorial-item {
+    position: relative;
+    overflow: hidden;
+    border: 0.5px solid rgba(27, 86, 253, 0.2);
+    grid-column: span 2;
+    display: flex;
+  }
+  .editorial-item:nth-child(3n) { grid-column: span 1; grid-row: span 2; }
+  .editorial-item:nth-child(5n) { grid-column: span 1; grid-row: span 1; }
+  .editorial-grid.simple { grid-template-columns: repeat(2, 1fr); grid-auto-rows: auto; }
+  .editorial-grid.simple .editorial-item { grid-column: span 1 !important; grid-row: span 1 !important; aspect-ratio: 4 / 3; }
+  .editorial-grid.simple .editorial-item:only-child { grid-column: span 2 !important; aspect-ratio: 16 / 9; }
+  .still-open { width: 100%; height: 100%; display: block; }
+  .editorial-image { width: 100%; height: 100%; object-fit: cover; transition: 0.6s; }
+  .editorial-item:hover .editorial-image { transform: scale(1.05); }
+
+  /* ---- Lightbox ---- */
+  .lightbox-modal {
+    border: none;
+    background: transparent;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    margin: 0;
+    overflow: hidden;
+  }
+  .lightbox-modal::backdrop { background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(10px); }
+  .modal-content { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; position: relative; }
+  .image-wrapper { max-width: 85vw; height: 70vh; display: flex; align-items: center; justify-content: center; }
+  .full-image { max-width: 100%; max-height: 100%; border: 1px solid #1b56fd; object-fit: contain; }
+  .nav-btn { position: absolute; top: 50%; transform: translateY(-50%); color: #1b56fd; font-size: 3rem; padding: 20px; z-index: 10; }
+  .prev { left: 10px; }
+  .next { right: 10px; }
+  .modal-info-container {
+    width: 85vw;
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    border-top: 1px solid rgba(27, 86, 253, 0.3);
+    padding-top: 15px;
+    color: #1b56fd;
+    font-family: monospace;
+  }
+  .description-block { display: flex; flex-direction: column; gap: 4px; }
+  .desc-year { opacity: 0.6; font-size: 0.75rem; }
+  .desc-main-text { font-weight: 900; text-transform: uppercase; }
+  .close-archive-btn {
+    border: 1px solid #1b56fd;
+    color: #1b56fd;
+    padding: 4px 10px;
+    font-family: monospace;
+    font-size: 0.7rem;
+    align-self: flex-start;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    .editorial-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 120px; }
+    .editorial-item { grid-column: span 1; }
+    .editorial-item:nth-child(3n) { grid-column: span 2; }
+    .nav-btn { display: none; }
+  }
+</style>

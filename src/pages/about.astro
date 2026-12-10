@@ -4,23 +4,23 @@ const pageTitle = "victor galles // datajunkz // about";
 const description = "Victor Galles (Datajunkz) is a digital artist and creative technologist, specialized in real-time rendering, interactive installations, cinema and more.";
 ---
 
-<BaseLayout title={pageTitle}>
+<BaseLayout title={pageTitle} description={description}>
   <section class="about-container">
     <div class="about-top-grid">
       <div class="bio-column">
         <h2 class="section-label">[BIOGRAPHY]</h2>
         <p class="bio-text">
-          Victor Galles is a Brazilian-born digital artist and creative technologist operating under the alias 
-          <span class="highlight"><a href="https://instagram.com/datajunkz" target="_blank" class="method-link">Datajunkz</a></span>. 
-          His practice is rooted in the evolution of video art, having found a primary form of expression through VJing and the expansive possibilities of real-time rendering to create immersive visual experiences.
+          Victor Galles is a Brazilian-born digital artist and creative technologist working under the alias
+          <span class="highlight"><a href="https://instagram.com/datajunkz" target="_blank" rel="noopener" class="method-link">Datajunkz</a></span>.
+          Trained in cinema and self-taught in VJing, he builds interactive installations and real-time audiovisual systems where code, sensors and the human body meet.
         </p>
         <p class="bio-text">
-          Currently based in Europe, he is investigating new visual languages within the 
-          <span class="highlight"><a href="https://master-digicrea.univ-st-etienne.fr/en/index.html" target="_blank" class="method-link">DIGICREA</a></span>  
-          Master’s program. His work explores the intersection of code and physical space, utilizing creative computing to translate tangible experiences into interactive installations that bridge the gap between the organic and the digital.
+          He is currently completing the
+          <span class="highlight"><a href="https://master-digicrea.univ-st-etienne.fr/en/index.html" target="_blank" rel="noopener" class="method-link">DIGICREA</a></span>
+          Erasmus Mundus Master's in Digital Arts and Creativity, studying across France, Portugal and Poland. His recent installations use proximity and force sensors to turn physical gestures into generative image and sound, exploring cooperation, presence and the weight of language.
         </p>
         <p class="bio-text">
-          Central to his practice is a focus on the dynamics of movement and digital environments. By embracing constant experimentation and the intentional errors of the machine, he utilizes glitches and technical "failures" as core creative tools to challenge traditional perceptions of media and interaction.
+          Alongside his artistic practice, he teaches workshops on TouchDesigner and real-time visuals, and takes part in a research network on the preservation of new media art.
         </p>
 
         <div class="cv-link-container" style="margin-top: 40px;">
@@ -43,10 +43,27 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
           <h2 class="section-label">[CORE_STACK]</h2>
           <ul class="skills-list">
             <li>TOUCHDESIGNER & REAL-TIME RENDERING</li>
-            <li>INTERACTIVE INSTALLATIONS (ARDUINO/OSC)</li>
-            <li>SOUND DESIGN & GENERATIVE AUDIO</li>
-            <li>VIDEO EDITING </li>
-            <li>EXPERIMENTAL CINEMA</li>
+            <li>INTERACTIVE INSTALLATIONS (ARDUINO / SENSORS / OSC)</li>
+            <li>SOUND DESIGN: PURE DATA & ABLETON LIVE</li>
+            <li>VIDEO EDITING & EXPERIMENTAL CINEMA</li>
+          </ul>
+        </div>
+
+        <div class="info-section">
+          <h2 class="section-label">[SELECTED_EXHIBITIONS]</h2>
+          <ul class="studies-list">
+            <li>
+              <span class="study-title">Convergence Protocol</span>
+              <span class="study-details">Silesian Science Festival, Poland // 2026</span>
+            </li>
+            <li>
+              <span class="study-title">Weight of Statements</span>
+              <span class="study-details">20th Serralves em Festa, Porto // 2026</span>
+            </li>
+            <li>
+              <span class="study-title">eth_OS</span>
+              <span class="study-details">Museu da Imagem e do Som, São Paulo // 2022</span>
+            </li>
           </ul>
         </div>
 
@@ -54,12 +71,26 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
           <h2 class="section-label">[ACADEMIC_PATH]</h2>
           <ul class="studies-list">
             <li>
+              <span class="study-title">Digital Arts and Creativity</span>
+              <span class="study-details">DIGICREA Erasmus Mundus (FR/PT/PL) // 2025 - Present</span>
+            </li>
+            <li>
               <span class="study-title">Cinema & Audiovisual</span>
               <span class="study-details">Universidade do Sul de Santa Catarina // 2017 - 2022</span>
             </li>
+          </ul>
+        </div>
+
+        <div class="info-section">
+          <h2 class="section-label">[TEACHING]</h2>
+          <ul class="studies-list">
             <li>
-              <span class="study-title">Digital Arts and Creativity</span>
-              <span class="study-details">DIGICREA Erasmus Mundus (FR/PT/PL) // 2025 - Present</span>
+              <span class="study-title">TouchDesigner Workshop</span>
+              <span class="study-details">UNESP, Bauru, Brazil // 2024</span>
+            </li>
+            <li>
+              <span class="study-title">Available for workshops</span>
+              <span class="study-details">TouchDesigner, Arduino and interactive media // <a href="/contact" class="inline-link">Get in touch</a></span>
             </li>
           </ul>
         </div>
@@ -68,16 +99,18 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
   </section>
 </BaseLayout>
 
-<script is:inline>
+<script>
+  // roda em toda visita ao About (inclusive vindo de outra página pelo menu)
   function initScanner() {
-    const monoCanvas = document.getElementById('mono-canvas');
-    if (!monoCanvas) return;
+    const monoCanvas = document.getElementById('mono-canvas') as HTMLCanvasElement | null;
+    if (!monoCanvas || monoCanvas.dataset.ready) return;
+    monoCanvas.dataset.ready = '1';
 
-    const monoCtx = monoCanvas.getContext('2d', { willReadFrequently: true });
-    const scannerCanvas = document.getElementById('scanner-canvas');
-    const scannerCtx = scannerCanvas.getContext('2d', { alpha: false });
-    const wrapper = document.getElementById('scanner-wrapper');
-    const line = document.getElementById('scanner-line');
+    const monoCtx = monoCanvas.getContext('2d', { willReadFrequently: true })!;
+    const scannerCanvas = document.getElementById('scanner-canvas') as HTMLCanvasElement;
+    const scannerCtx = scannerCanvas.getContext('2d', { alpha: false })!;
+    const wrapper = document.getElementById('scanner-wrapper') as HTMLElement;
+    const line = document.getElementById('scanner-line') as HTMLElement;
     const img = new Image();
 
     const blueColor = { r: 27, g: 86, b: 253 }; 
@@ -85,7 +118,7 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
 
     img.src = '/me.jpg'; 
 
-    let width, height;
+    let width = 600, height = 600;
     let isHovered = false;
 
     img.onload = () => {
@@ -108,7 +141,7 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
       scannerCtx.drawImage(monoCanvas, 0, 0, width, height);
     };
 
-    function updateScanner(e) {
+    function updateScanner(e: MouseEvent) {
       if (!isHovered) return;
       const rect = wrapper.getBoundingClientRect();
       const y = ((e.clientY - rect.top) / rect.height) * height;
@@ -130,8 +163,7 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
     });
   }
 
-  initScanner();
-  document.addEventListener('astro:after-swap', initScanner);
+  document.addEventListener('astro:page-load', initScanner);
 </script>
 
 <style>
@@ -185,8 +217,12 @@ const description = "Victor Galles (Datajunkz) is a digital artist and creative 
   .info-grid {
     display: grid;
     grid-template-columns: 1fr 1.5fr;
-    gap: 80px;
+    column-gap: 80px;
+    row-gap: 60px;
   }
+
+  .inline-link { font-weight: 700; border-bottom: 1px solid currentColor; }
+  .inline-link:hover { opacity: 0.5; }
 
   .section-label {
     font-family: monospace;
